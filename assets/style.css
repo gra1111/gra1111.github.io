@@ -3,7 +3,9 @@
 @font-face { font-family: Hedvig; font-weight: 400; font-display: swap; src: url("fonts/hedvig.woff2") format("woff2"); }
 
 :root {
-  --bg: #f4f6f5;
+  --bg: #f0f0ec; /* the paper of the painting */
+  --cover: clamp(400px, 42.87vw, 80svh);
+  --mus: calc(38vw + 330px); /* width of the closing painting */
   --ink: #1c2530;
   --soft: #55606c;
   --line: #d3d9da;
@@ -12,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 96px; }
-body { position: relative; margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.55 Hanken, system-ui, sans-serif; }
+body { position: relative; margin: 0; background: var(--bg) linear-gradient(#f0f0ec, #efece6 1100px, #f1ebe2 30%, #eeede8 52%, #e8ecec 72%, #f0f0ec 92%); color: var(--ink); font: 400 1.0625rem/1.55 Hanken, system-ui, sans-serif; }
 ::selection { background: #f0b429; }
 h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
 p, figure, dl, dd, ul { margin: 0; padding: 0; }
@@ -23,9 +25,11 @@ a:hover { color: var(--blue); }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 
-.page { position: relative; padding: 0 clamp(20px, 6vw, 96px); }
+.page { position: relative; overflow-x: clip; padding: 0 clamp(20px, 6vw, 96px); }
 header, main, footer { max-width: 1240px; margin-inline: auto; }
-header { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 28px; padding-block: 16px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+header { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 28px; padding-block: 16px; }
+header::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax; background: rgb(240 238 234 / .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: opacity .3s; }
+.at-top header::before { opacity: 0; }
 header .name { margin-right: auto; font-family: var(--serif); font-size: 1.15rem; }
 header a { text-decoration: none; }
 nav { display: flex; gap: 28px; }
@@ -33,15 +37,26 @@ nav a { padding-block: 8px; }
 .btn { display: inline-block; background: var(--ink); color: #fff; line-height: 1; padding: 13px 18px; border-radius: 8px; text-decoration: none; transition: background .2s; }
 .btn:hover { background: var(--blue); color: #fff; }
 
-.hero { display: grid; grid-template-columns: 5fr 6fr; gap: 40px 88px; padding-block: 56px 150px; }
+.hero { display: grid; grid-template-columns: 5fr 6fr; gap: 32px 88px; padding-block: 0 96px; }
+/* the cover: its sky starts from the colour of the page and its ground runs on below as a wash, so there is no edge to see */
+.page::before, .page::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; pointer-events: none; }
+.page::before { top: 0; height: var(--cover); background: linear-gradient(90deg, #f0f0ec, #e8e7e4 22%, #e0dfdc 48%, #d9d6dc 72%, #d3d7dc); -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.page::after { top: calc(var(--cover) * .5); height: max(74vw, 1000px); background: url("img/wash.png") 50% 0 / 100% 100%; -webkit-mask-image: linear-gradient(transparent, #000 20%, rgb(0 0 0 / .86) 32%, rgb(0 0 0 / .6) 48%, rgb(0 0 0 / .3) 68%, rgb(0 0 0 / .1) 85%, transparent); mask-image: linear-gradient(transparent, #000 20%, rgb(0 0 0 / .86) 32%, rgb(0 0 0 / .6) 48%, rgb(0 0 0 / .3) 68%, rgb(0 0 0 / .1) 85%, transparent); }
+.scene { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; pointer-events: none; }
+.scene img { width: 100%; height: var(--cover); object-fit: cover; object-position: 80% 100%; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+/* the closing painting: only its strokes, printed on the page, over the sand and blue of the cover */
+.end { top: auto; bottom: 0; left: auto; right: 0; width: var(--mus); mix-blend-mode: multiply; }
+.end img { height: auto; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, rgb(0 0 0 / .35)); mask-image: linear-gradient(transparent, #000 16%, #000 84%, rgb(0 0 0 / .35)); }
+body:not(.lost)::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 520px; background: linear-gradient(90deg, #f0f0ec 12%, #ece4d8 38%, #e4dacd 62%, #cfd6de); -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); pointer-events: none; }
+main#top { padding-top: calc(var(--cover) * .905 - 84px); }
 h1 { grid-column: 1 / -1; font-size: clamp(2.9rem, 8.4vw, 7.25rem); line-height: 1; letter-spacing: -.035em; }
 h1 span { white-space: nowrap; }
 .me img { width: 100%; height: auto; border-radius: 10px; }
-figcaption { margin-top: 10px; font-size: .94rem; color: var(--soft); }
-.intro { align-self: end; padding-bottom: 32px; }
+figcaption { text-wrap: balance; width: fit-content; margin: 10px 0 0 -8px; padding: 2px 8px; font-size: .94rem; color: var(--soft); }
+.intro { align-self: start; }
 .lead { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.4; text-wrap: pretty; }
 dl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin: 44px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
-dt { font-size: .94rem; color: var(--soft); }
+dt { font-size: .94rem; color: #434e59; }
 
 section { display: grid; grid-template-columns: 3fr 9fr; gap: 24px 56px; padding-block: 40px 150px; border-top: 1px solid var(--line); }
 .side { position: sticky; top: 100px; align-self: start; font-size: 2.1rem; }
@@ -78,7 +93,7 @@ details .others { margin-top: 28px; }
 .rows div p { max-width: 38rem; }
 .big { max-width: 38rem; text-wrap: balance; }
 
-footer { padding-block: 72px 110px; border-top: 1px solid var(--line); }
+footer { min-height: calc(var(--mus) * .4287 + 30px); padding-block: 72px 56px; border-top: 1px solid var(--line); }
 footer h2 { font-size: clamp(2.8rem, 7vw, 5.5rem); letter-spacing: -.03em; }
 footer p { margin-top: 18px; color: var(--soft); }
 footer .mail { font-size: 1.3rem; color: var(--ink); text-decoration: none; }
@@ -92,7 +107,7 @@ footer .ends { display: flex; flex-wrap: wrap; gap: 6px 30px; margin-top: 30px; 
 .motion button:hover { color: var(--blue); }
 
 /* robots and drones are background: everything on the page sits above them */
-main, footer { position: relative; z-index: 2; }
+.hero > *, section, footer { position: relative; z-index: 2; }
 .fleet { position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; pointer-events: none; }
 .ground { z-index: 1; }
 .ground > div { opacity: .55; }
@@ -128,6 +143,8 @@ main, footer { position: relative; z-index: 2; }
 
 @media (max-width: 960px) {
   .hero { gap: 32px 44px; }
+  :root { --mus: 100vw; }
+  footer { padding-bottom: 44vw; }
   section { grid-template-columns: minmax(0, 1fr); padding-block: 32px 110px; gap: 28px; }
   .side { position: static; }
 }
@@ -137,7 +154,12 @@ main, footer { position: relative; z-index: 2; }
   header .btn { padding-inline: 14px; }
   header .name { display: none; }
   nav { gap: 17px; margin-right: auto; }
-  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 28px 110px; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; }
+  :root { --cover: 400px; }
+  footer { padding-bottom: 240px; }
+  .page::after { background-position: 100% 0; background-size: 200% 100%; }
+  main#top { padding-top: calc(var(--cover) * .93 - 84px); } /* any higher and the name covers the small robot */
+  .end img { height: 260px; object-position: 50% 100%; }
   .intro { padding-bottom: 0; }
   dl { margin: 32px 0 0; gap: 18px 20px; }
   .others li, .rows li { grid-template-columns: minmax(0, 1fr); }

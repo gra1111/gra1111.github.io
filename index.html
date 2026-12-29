@@ -8,7 +8,7 @@
   <meta name="description"
     content="Mathematical Engineering and AI student at ICAI, Madrid. I build robots and computer vision systems and test them on real hardware.">
   <link rel="canonical" href="https://gra1111.github.io/">
-  <meta name="theme-color" content="#F4F6F5">
+  <meta name="theme-color" content="#E4E2E2">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Guillermo Ruiz de Azúa">
   <meta property="og:description" content="I build robots and computer vision systems and test them on real hardware.">
@@ -26,6 +26,8 @@
 
 <body>
   <div class="page">
+    <picture class="scene"><source media="(max-width: 700px)" srcset="assets/img/landscape-small.webp"><img
+        src="assets/img/landscape.webp" width="1493" height="640" alt="" fetchpriority="high"></picture>
     <header>
       <a class="name" href="#top">Guillermo Ruiz de Azúa</a>
       <nav aria-label="Main"><a href="#projects">Projects</a><a href="assets/Guillermo_Ruiz_de_Azua_CV.pdf">CV</a></nav>
@@ -36,8 +38,7 @@
         <h1>Guillermo <span>Ruiz de Azúa</span></h1>
         <figure class="me">
           <img src="assets/img/sierra.jpg" width="834" height="928"
-            alt="Guillermo in the mountains, leaning on a rock while a young ibex looks at the camera"
-            fetchpriority="high">
+            alt="Guillermo in the mountains, leaning on a rock while a young ibex looks at the camera">
           <figcaption>Me and a much better climber, who got there first.</figcaption>
         </figure>
         <div class="intro">
@@ -291,7 +292,13 @@
       <p class="motion"><button type="button" data-fleet hidden data-stop="Stop the animation"
           data-start="Start the animation"></button></p>
     </footer>
+    <picture class="scene end"><source media="(max-width: 700px)" srcset="assets/img/mus-small.webp"><img
+        src="assets/img/mus.webp" width="1493" height="640" alt="" loading="lazy"></picture>
   </div>
+  <script>
+    /* the bar is clear over the cover and frosted once the page scrolls */
+    { const bar = () => document.body.classList.toggle("at-top", scrollY < 40); addEventListener("scroll", bar, { passive: true }); bar(); }
+  </script>
   <script src="assets/fleet.js" defer></script>
 </body>
 

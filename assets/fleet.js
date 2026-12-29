@@ -1,4 +1,4 @@
-/* Small robots that drive around the page and fixed wing drones that fly over it.
+/* Small robots that drive around the projects section and a fixed wing drone that flies over it.
    Ground robots plan on a grid where every line of text and every image is a wall. */
 (() => {
   "use strict";
@@ -44,6 +44,8 @@
 
   /* map: 0 free, 1 wall. Column 0 starts SIDE px to the left of the page */
   let W = 0, H = 0, gw = 0, gh = 0, wall, rects = [], titles = [];
+  let Y0 = 0, Y1 = 0; /* the projects section: nobody leaves it, and the laser knows nothing about its limits */
+  const tall = () => Math.min(innerHeight, Y1 - Y0), view = () => Math.max(Y0, Math.min(Y1 - tall(), scrollY)); /* the window, kept inside the section */
   const id = (x, y) => Math.min(gh - 1, Math.max(0, y / CELL | 0)) * gw + Math.min(gw - 1, Math.max(0, (x + SIDE) / CELL | 0));
   const px = i => (i % gw + .5) * CELL - SIDE, py = i => ((i / gw | 0) + .5) * CELL;
   function survey() {
@@ -51,6 +53,7 @@
     ground.style.height = air.style.height = H + "px";
     gw = Math.ceil((W + SIDE * 2) / CELL); gh = Math.ceil(H / CELL); wall = new Uint8Array(gw * gh);
     const pad = small() ? 9 : 14, top = scrollY; rects = [];
+    { const q = document.querySelector("#projects").getBoundingClientRect(); Y0 = q.top + top + 24; Y1 = q.bottom + top - 24; }
     const block = (q, seen = true) => {
       if (!q.width || !q.height) return;
       if (seen) rects.push([q.left, q.top + top, q.right, q.bottom + top]); /* what the laser hits */
@@ -69,17 +72,14 @@
       block({ left: q.left, right: q.right, top: t, bottom: b, width: q.width, height: b - t }, false);
       titles.push({ x0: q.left, x1: q.right, h: q.height, stick: parseFloat(c.top), y0: t + top, y1: b + top - q.height });
     });
-    document.querySelectorAll(".page img, .page figure, main .btn, summary").forEach(e => block(e.getBoundingClientRect()));
+    document.querySelectorAll(".page img:not(.scene img), .page figure, main .btn, summary").forEach(e => block(e.getBoundingClientRect()));
   }
 
   /* a few loose obstacles in the empty areas */
   let blocks = [];
   function scatter() {
     blocks.forEach(b => b.remove()); blocks = [];
-    const spots = [...document.querySelectorAll(".intro, section, footer")].map(e => {
-      const q = e.getBoundingClientRect(), y = q.top + scrollY;
-      return e.className === "intro" ? [q.left + 60, q.right - 40, document.querySelector("h1").getBoundingClientRect().bottom + scrollY + 40, document.querySelector(".lead").getBoundingClientRect().top + scrollY - 40] : [60, W - 60, y - 110, y - 40];
-    });
+    const spots = [[60, W - 60, Y1 - 110, Y1 - 30], [60, W - 60, Y0 + 40, Y1 - 160]];
     spots.forEach(([a, b, c, d], n) => { for (let k = 0; k < (small() ? 1 : 2); k++) {
       const i = d > c ? free(a, b, c, d) : -1; if (i < 0 || bots.some(o => Math.hypot(o.x - px(i), o.y - py(i)) < 60)) continue;
       const e = document.createElement("b"), x = px(i), y = py(i), s = small() ? 7 : 9, m = s / 2 + (small() ? 9 : 14);
@@ -96,7 +96,7 @@
       if (x > -SIDE && x < W + SIDE && y > 0 && y < H && Math.hypot(x - o.x, y - o.y) < R) shut[id(x, y)] = 1;
     const busy = i => shut[i], done = new Uint8Array(gw * gh);
     if (wall[g] || busy(g)) return null;
-    const lo = Math.max(0, (Math.min(scrollY, py(s), py(g)) - 200) / CELL), hi = Math.min(gh - 1, (Math.max(scrollY + innerHeight, py(s), py(g)) + 200) / CELL);
+    const lo = Math.max(Y0, Math.min(view(), py(s), py(g)) - 200) / CELL, hi = Math.min(Y1, Math.max(view() + tall(), py(s), py(g)) + 200) / CELL - 1;
     const cost = new Float32Array(gw * gh).fill(Infinity), prev = new Int32Array(gw * gh).fill(-1), Q = [[0, s]];
     const gx = g % gw, gy = g / gw | 0, est = i => Math.hypot(i % gw - gx, (i / gw | 0) - gy);
     const push = e => { let k = Q.push(e) - 1; while (k) { const p = k - 1 >> 1; if (Q[p][0] <= e[0]) break; Q[k] = Q[p]; k = p; } Q[k] = e; };
@@ -122,7 +122,7 @@
     return p;
   }
   const free = (x0, x1, y0, y1) => { for (let k = 0; k < 60; k++) { const i = id(rnd(x0, x1), rnd(y0, y1)); if (!wall[i]) return i; } return -1; };
-  const far = (o, m) => o.y < scrollY - m || o.y > scrollY + innerHeight + m;
+  const far = (o, m) => o.y < Math.max(view() - m, Y0 - 60) || o.y > Math.min(view() + tall() + m, Y1 + 60);
 
   class Ground {
     constructor(kind, speed) {
@@ -152,19 +152,19 @@
     }
     /* wait just outside the page, level with what the visitor is reading */
     enter() {
-      const left = Math.random() < .5; this.x = left ? -60 : W + 60; this.y = scrollY + rnd(.1, .9) * innerHeight;
+      const left = Math.random() < .5; this.x = left ? -60 : W + 60; this.y = view() + rnd(.1, .9) * tall();
       this.a = left ? 0 : Math.PI; this.path = null; this.wait = rnd(0, 1.5); this.k = 0;
-      for (let t = 0; t < 30 && this.close(this.x, this.y); t++) this.y = scrollY + rnd(.05, .95) * innerHeight;
+      for (let t = 0; t < 30 && this.close(this.x, this.y); t++) this.y = view() + rnd(.05, .95) * tall();
       if (this.close(this.x, this.y)) this.x += (left ? -1 : 1) * GAP() * (1 + bots.indexOf(this));
     }
     others() { return bots.filter(o => o !== this && o.x !== undefined); }
     close(x, y) { return this.others().some(o => Math.hypot(o.x - x, o.y - y) < GAP()); }
-    place() { let i, t = 0; do i = free(20, W - 20, scrollY + 80, scrollY + innerHeight - 30); while (i >= 0 && this.close(px(i), py(i)) && ++t < 40); if (i < 0 || t > 39) return this.enter(); this.x = px(i); this.y = py(i); this.a = rnd(0, TAU); this.path = null; this.k = 0; }
+    place() { let i, t = 0; do i = free(20, W - 20, view() + 80, view() + tall() - 30); while (i >= 0 && this.close(px(i), py(i)) && ++t < 40); if (i < 0 || t > 39) return this.enter(); this.x = px(i); this.y = py(i); this.a = rnd(0, TAU); this.path = null; this.k = 0; }
     send(g) { const p = g >= 0 && route(id(this.x, this.y), g, this.others()); if (p) { this.goal = g; this.path = p; this.k = 0; this.stuck = 0; } return !!p; }
     step(dt) {
       if (far(this, innerHeight * .6)) this.enter();
       if (this.wait > 0) { this.wait -= dt; this.v = 0; return; }
-      if (!this.path) { this.send(free(20, W - 20, scrollY + 60, scrollY + innerHeight - 20)); if (!this.path) this.wait = 1; return; }
+      if (!this.path) { this.send(free(20, W - 20, view() + 60, view() + tall() - 20)); if (!this.path) this.wait = 1; return; }
       const P = this.path; while (this.k < P.length - 1 && Math.hypot(P[this.k][0] - this.x, P[this.k][1] - this.y) < 10) this.k++;
       const [tx, ty] = P[this.k], d = Math.hypot(tx - this.x, ty - this.y);
       if (this.k === P.length - 1 && d < 5) { this.path = null; this.wait = rnd(.8, 3.5); this.called = false; return; }
@@ -189,23 +189,23 @@
     constructor(from) {
       const wide = small() ? 60 : 150, reach = small() ? 180 : Math.min(W * .3, 420); let best = null;
       const curve = (x1, y1, x2, y2, tx, ty, N) => {
-        const P = []; let s = 0, r = 1e9;
+        const P = []; let s = 0, r = 1e9, out = 0;
         for (let i = 0; i <= N; i++) {
           const t = i / N, u = 1 - t, x = u * u * u * from.x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * tx, y = u * u * u * from.y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * ty;
           const q = P[i - 1], l = q ? Math.hypot(x - q.x, y - q.y) : 0, a = q ? Math.atan2(y - q.y, x - q.x) : from.a;
-          s += l; if (q && i > 1) r = Math.min(r, l / (Math.abs(wrap(a - q.a)) + 1e-6)); P.push({ x, y, a, s });
+          out = Math.max(out, Y0 + 30 - y, y - Y1 + 30); s += l; if (q && i > 1) r = Math.min(r, l / (Math.abs(wrap(a - q.a)) + 1e-6)); P.push({ x, y, a, s });
         }
-        return { P, r };
+        return { P, r: out > 0 ? r / (10 + out) : r }; /* a curve that leaves the section is the last choice */
       };
       /* many quick tries, keep the gentlest; the target is inside the window and leaves room to turn afterwards */
       for (let n = 0; n < 400 && !(best && best.r > wide); n++) {
-        const tx = rnd(.08, .92) * W, ty = scrollY + rnd(.16, .9) * innerHeight, d = Math.hypot(tx - from.x, ty - from.y);
+        const tx = rnd(.08, .92) * W, ty = view() + rnd(.16, .9) * tall(), d = Math.hypot(tx - from.x, ty - from.y);
         if (d < reach) continue;
         const b = Math.atan2(ty - from.y, tx - from.x) + rnd(-1.6, 1.6), c = d * rnd(.35, .9), e = d * rnd(.35, .7);
         const K = [from.x + Math.cos(from.a) * c, from.y + Math.sin(from.a) * c, tx - Math.cos(b) * e, ty - Math.sin(b) * e, tx, ty];
         let { r } = curve(...K, 30);
         const ex = tx + Math.cos(b) * wide * 1.4, ey = ty + Math.sin(b) * wide * 1.4;
-        if (ex < 0 || ex > W || ey < scrollY || ey > scrollY + innerHeight) r *= .5;
+        if (ex < 0 || ex > W || ey < view() || ey > view() + tall()) r *= .5;
         if (!best || r > best.r) best = { r, K };
       }
       if (best) best.P = curve(...best.K, 240).P;
@@ -238,8 +238,8 @@
       this.speed = speed;
     }
     start() { if (this.leg) this.leg.drop(); if (this.next) this.next.drop(); this.leg = new Leg(this); this.next = null; this.s = 0; }
-    enter() { const left = Math.random() < .5; this.x = left ? -50 : W + 50; this.y = scrollY + rnd(.25, .75) * innerHeight; this.a = left ? 0 : Math.PI; this.start(); }
-    place() { this.x = rnd(.7, .92) * W; this.y = scrollY + rnd(.35, .5) * innerHeight; this.a = rnd(2.8, 3.5); this.start(); }
+    enter() { const left = Math.random() < .5; this.x = left ? -50 : W + 50; this.y = view() + rnd(.25, .75) * tall(); this.a = left ? 0 : Math.PI; this.start(); }
+    place() { this.x = rnd(.7, .92) * W; this.y = view() + rnd(.35, .5) * tall(); this.a = rnd(2.8, 3.5); this.start(); }
     step(dt) {
       if (far(this, innerHeight * .4)) this.enter(); /* only once it is well out of sight */
       this.s += this.speed * dt;
@@ -283,7 +283,7 @@
     page.addEventListener("click", e => {
       if (!on || e.target.closest("a, button, video, figure") || String(getSelection())) return;
       const y = e.clientY + scrollY, g = id(e.clientX, y);
-      if (wall[g]) return;
+      if (wall[g] || y < Y0 || y > Y1) return;
       const b = bots.filter(o => !far(o, 0)).sort((p, q) => Math.hypot(p.x - e.clientX, p.y - y) - Math.hypot(q.x - e.clientX, q.y - y))[0];
       if (b && b.send(g)) {
         b.wait = 0; b.called = true;
