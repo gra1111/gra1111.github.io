@@ -74,16 +74,15 @@
         <div class="main">
           <article class="project" id="backtogether">
             <div>
-              <h3>BackTogether</h3>
-              <p class="tag">Winner of its category at the Leukerbad Robotics, AI and XR Hackathon 2026</p>
-              <p>An autonomous system that finds lost children at crowded events. The parents send a photo from their
-                phone, and a drone sweeps the area until it recognises the child's face in its live video, with its
-                vision running offline on a laptop CPU. It then sends the child's position to a ground robot, which
-                drives there with SLAM and obstacle avoidance, talks with the child through a voice agent and opens a
-                video call with the parents, while the drone lands back on the robot. The drone had no public SDK, so
-                we first had to reverse engineer its application, from the Bluetooth commands to the video stream, and
-                write our own SDK in Python to fly it. Six of us built the whole system in three days and showed it
-                live with the real robots.</p>
+              <div class="head">
+                <h3>BackTogether</h3>
+                <p class="tag">Winner of its category at the Leukerbad Robotics, AI and XR Hackathon 2026</p>
+              </div>
+              <p>An autonomous system that finds lost children at crowded events. The parents send a photo, a drone
+                recognises the child's face in its live video, and a ground robot drives there with SLAM,
+                talks with the child through a voice agent and opens a video call with the parents. The drone
+                had no public SDK, so we reverse engineered its application and wrote our own in Python. Six
+                of us built it all in three days and showed it live with the real robots.</p>
               <p class="links"><a href="https://hackatoneros.github.io/BackTogether/">Project page</a><a
                   href="https://youtu.be/EdFg0o63MuE">Full video</a><a
                   href="https://github.com/gra1111/BackTogether">Code</a></p>
@@ -94,61 +93,63 @@
                 class="pause" type="button" data-play="Play" data-pause="Pause">Play</button></figure>
           </article>
           <ul class="others">
-            <li id="ga2model">
-              <div>
-                <h3>GA2MODEL</h3>
-                <p>Engineers spend between two and four hours copying the PDF drawing of each piece of equipment into
-                  a 3D model, according to Técnicas Reunidas. Our tool does the first draft in less than 30 seconds.
-                  It reads the text and lines of the drawing with a set of rules, and AI agents then fill the gaps and
-                  check the result against the documents. Every value keeps its source and a confidence level, so the
-                  engineer only reviews where the model is less confident. It produced a detailed 3D model of the ten
-                  real vessels,
-                  columns and tanks we were given, and on the column we could check in full it got all 360 values
-                  right.</p>
-                <p class="links"><a href="https://hackatoneros.github.io/ga2model-demo/">Demo</a><a
-                    href="https://github.com/Hackatoneros/GA2MODEL">Code</a></p>
-              </div>
-              <p class="tag">IndesIAHack 2026, a challenge set by Técnicas Reunidas</p>
-            </li>
             <li id="turtlebot">
               <div>
-                <h3>A robot lost in a maze</h3>
-                <p>A full autonomous navigation system for a TurtleBot3 that has the map of a maze but does not know
-                  where it is. The robot starts exploring by following the walls while a particle filter compares its
-                  LiDAR readings with the map, until it works out its position. Then it plans the shortest path with a
-                  probabilistic roadmap (PRM) and A*, smooths it and follows it with a pure pursuit controller. We
-                  built it on ROS 2 in Python and rewrote the core of the particle filter in C++ to make it faster. It
+                <div class="head">
+                  <h3>A robot lost in a maze</h3>
+                  <p class="tag">TurtleBot3 and ROS 2, team project at ICAI</p>
+                </div>
+                <p>A TurtleBot3 has the map of a maze but does not know where it is. It works out its position with a
+                  particle
+                  filter and its LiDAR, it plans the shortest path with a probabilistic roadmap (PRM) and A* and
+                  follows it with a pure pursuit controller. We built it on ROS 2 in Python and C++. It
                   worked very smoothly both in simulation and on the real robot.</p>
                 <p class="links"><a href="https://github.com/prialgon/RMA_Lab">Code</a></p>
               </div>
-              <p class="tag">TurtleBot3 and ROS 2, team project at ICAI</p>
             </li>
             <li>
               <div>
-                <h3>Market alerts from tweets</h3>
-                <p>A complete AI pipeline that turns a tweet about the markets, with or without an image, into a clear
-                  alert with the asset, whether the news is good or bad, and the reason. We trained a recurrent
-                  network (BiLSTM) to detect the companies, currencies, indices or cryptocurrencies mentioned, and
-                  fine tuned FinBERT, a language model for finance, to measure the sentiment. A multimodal model,
-                  Qwen2.5 VL, reads the image and writes the final alert. It covers everything from preparing the data
-                  to using the system with a single command, and the trained models are public on Hugging Face.</p>
+                <div class="head">
+                  <h3>Market alerts from tweets</h3>
+                  <p class="tag">PyTorch, FinBERT, Qwen2.5 VL</p>
+                </div>
+                <p>An AI pipeline that turns a tweet about the markets, with or without an image, into an alert
+                  with the
+                  asset, whether the impact is bullish or bearish, and the reason. A BiLSTM network detects the assets,
+                  a fine tuned FinBERT measures the sentiment, and Qwen2.5 VL reads the image and writes the
+                  alert. The trained models are public on Hugging Face.</p>
                 <p class="links"><a href="https://github.com/ICAI-IMAT-NLP1/final-project-nlp-deep-learning">Code</a><a
                     href="https://huggingface.co/gra1111">Models</a></p>
               </div>
-              <p class="tag">PyTorch, FinBERT, Qwen2.5 VL</p>
             </li>
             <li>
               <div>
-                <h3>Cryptocurrency data in real time</h3>
-                <p>A data platform on AWS that analyses the Dogecoin market from two sides, years of past prices and
-                  live data. For the past prices, we built a data lake on S3 with three layers (bronze, silver and
-                  gold), where Spark jobs on AWS Glue clean the data and calculate indicators such as moving averages,
-                  RSI and MACD, ready to explore in QuickSight. For the live data, prices go from Binance to Kafka,
-                  and Spark Structured Streaming calculates the volume weighted average price in five minute windows.
-                  The results are stored in Amazon Timestream and shown on a live Grafana dashboard.</p>
+                <div class="head">
+                  <h3>Cryptocurrency data in real time</h3>
+                  <p class="tag">Kafka, Spark, AWS, Grafana</p>
+                </div>
+                <p>A data platform on AWS that analyses the Dogecoin market. Spark jobs on AWS Glue clean years of past
+                  prices
+                  in an S3 data lake and calculate indicators such as RSI and MACD. Live prices go from
+                  Binance to Kafka, and Spark Structured Streaming calculates their volume weighted average
+                  every five minutes for a Grafana dashboard.</p>
                 <p class="links"><a href="https://github.com/gra1111/Big_data_final_project">Code</a></p>
               </div>
-              <p class="tag">Kafka, Spark, AWS, Grafana</p>
+            </li>
+            <li id="ga2model">
+              <div>
+                <div class="head">
+                  <h3>GA2MODEL</h3>
+                  <p class="tag">IndesIAHack 2026, a challenge set by Técnicas Reunidas</p>
+                </div>
+                <p>According to Técnicas Reunidas, engineers spend between two and four hours copying the PDF drawing of
+                  each piece of equipment into a 3D model. Our tool does the first draft in less than 30 seconds
+                  with a set of rules and AI agents that check the result. Every value keeps its source and a
+                  confidence level, so the engineer knows what to review. On the column we could check in
+                  full it got all 360 values right.</p>
+                <p class="links"><a href="https://hackatoneros.github.io/ga2model-demo/">Demo</a><a
+                    href="https://github.com/Hackatoneros/GA2MODEL">Code</a></p>
+              </div>
             </li>
           </ul>
           <details>
@@ -156,40 +157,43 @@
             <ul class="others">
               <li>
                 <div>
-                  <h3>Delivery routes</h3>
+                  <div class="head">
+                    <h3>Delivery routes</h3>
+                    <p class="tag">Python, Gurobi, OR-Tools</p>
+                  </div>
                   <p>Which van visits each customer, and in what order, when every customer has a time slot and every
-                    van a maximum load. It is a classic problem that gets extremely hard as it grows. I wrote my own
-                    search algorithm from scratch (ALNS, which keeps breaking and repairing the routes to improve
-                    them) and compared it with an exact model in Gurobi and with Google OR-Tools. On a small case it
-                    finds the same optimal solution as Gurobi, and with 100 customers it competes with the one from
-                    Google in the same computing time.</p>
+                    van a
+                    maximum load. I wrote my own search algorithm (ALNS) from scratch. On a small case it
+                    finds the same optimal solution as Gurobi, and with 100 customers it competes with Google
+                    OR-Tools in the same computing time.</p>
                   <p class="links"><a href="https://github.com/gra1111/Vehicle-Routing-Problem-Solver">Code</a></p>
                 </div>
-                <p class="tag">Python, Gurobi, OR-Tools</p>
               </li>
               <li>
                 <div>
-                  <h3>Basketball referee</h3>
-                  <p>A webcam that follows the ball in real time and keeps count of the shots that go in and the ones
-                    that do not. It uses classical computer vision, without neural networks. It detects the ball by
-                    colour and a Kalman filter predicts its path, so it does not lose it even when it is hidden for a
-                    moment. To unlock it, you have to show the camera four shapes with the right colours in the right
-                    order, like a password. Great for basketball players, although in my case it does not have to count
-                    very high.</p>
+                  <div class="head">
+                    <h3>Basketball referee</h3>
+                    <p class="tag">OpenCV</p>
+                  </div>
+                  <p>A webcam that follows the ball in real time and counts the shots that go in and the ones that do
+                    not. It
+                    uses classical computer vision, without neural networks, and a Kalman filter that does not
+                    lose the ball when it is hidden for a moment. Great for basketball players, although in my
+                    case it does not have to count very high.</p>
                   <p class="links"><a href="https://github.com/gra1111/proyecto_computer_vision">Code</a></p>
                 </div>
-                <p class="tag">OpenCV</p>
               </li>
               <li>
                 <div>
-                  <h3>Rooms for a residents' association</h3>
-                  <p>We helped a residents' association that had trouble putting its timetable together. We built them
-                    an optimisation tool with Gurobi that assigns a room and a time to every activity automatically,
-                    respecting what each activity needs from a room and which ones cannot be next to each other. For
-                    example, the dance class needs a room with mirrors and makes noise, while the book club needs
-                    silence in the rooms next to it.</p>
+                  <div class="head">
+                    <h3>Rooms for a residents' association</h3>
+                    <p class="tag">Python, Gurobi</p>
+                  </div>
+                  <p>An optimisation tool that gives every activity of a residents' association a room and a time,
+                    respecting
+                    what each one needs and which ones cannot be next to each other. For example, the dance
+                    class makes noise, while the book club needs silence in the rooms next to it.</p>
                 </div>
-                <p class="tag">Python, Gurobi</p>
               </li>
             </ul>
           </details>
